@@ -1,3 +1,4 @@
+import type { AnyMongooseModel } from '@kikiutils/mongoose/types';
 import { isPrimitive } from 'es-toolkit';
 import type { Context } from 'hono';
 import type {
@@ -9,9 +10,6 @@ import {
     objectKeys,
 } from 'ts-extras';
 import type { UnknownRecord } from 'type-fest';
-
-// eslint-disable-next-line ts/no-explicit-any -- Mongoose's model type parameters are invariant, so only `any` accepts every model.
-type AnyModel = Model<any, any, any, any, any, any, any>;
 
 export interface GetListQuery {
     /**
@@ -61,11 +59,11 @@ const textOperatorToPattern: Record<string, (escapedText: string) => string> = {
 // Functions
 const badRequest = (): never => throwApiError(apiErrors.common.badRequest);
 
-function isPrivatePath(model: AnyModel, path: string) {
+function isPrivatePath(model: AnyMongooseModel, path: string) {
     return !!model.schema.path(path)?.options?.private;
 }
 
-function isSelectablePath(model: AnyModel, path: string) {
+function isSelectablePath(model: AnyMongooseModel, path: string) {
     const pathType = model.schema.pathType(path);
     return (pathType === 'real' || pathType === 'nested') && !isPrivatePath(model, path);
 }
@@ -96,7 +94,7 @@ function normalizeCondition(condition: unknown) {
     return normalizedCondition;
 }
 
-function normalizeFilter(model: AnyModel, filter: unknown, depth: number) {
+function normalizeFilter(model: AnyMongooseModel, filter: unknown, depth: number) {
     if (!isPlainObject(filter)) return badRequest();
     const normalizedFilter: UnknownRecord = {};
     for (const [key, value] of objectEntries(filter)) {
@@ -121,7 +119,7 @@ function normalizeFilter(model: AnyModel, filter: unknown, depth: number) {
  * `GetListFilterOperators`) are accepted; paths must be in the schema and not `private`. Values are cast by mongoose,
  * so ids and dates can be sent as strings.
  */
-export function parseGetListQuery(ctx: Context, model: AnyModel, options?: ParseGetListQueryOptions): GetListQuery {
+export function parseGetListQuery(ctx: Context, model: AnyMongooseModel, options?: ParseGetListQueryOptions): GetListQuery {
     const queries = ctx.req.queries();
     const page = parsePositiveInteger(queries.page?.[0], 1);
     const limit = parsePositiveInteger(queries.limit?.[0], 10);

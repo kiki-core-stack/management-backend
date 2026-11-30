@@ -1,4 +1,4 @@
-import type { BaseMongoosePaginateModel } from '@kikiutils/mongoose/types';
+import type { AnyBaseMongoosePaginateModel } from '@kikiutils/mongoose/types';
 import type { PaginateOptions } from '@kikiutils/mongoose/types/paginate';
 import type { Context } from 'hono';
 import type { HydratedDocFromModel } from 'mongoose';
@@ -30,8 +30,7 @@ function buildSort(sort: GetListQuery['sort'], defaultSort: PaginateOptions['sor
  * Generic over the model itself: inferring the document type from the model's structure costs each distinct model
  * hundreds of MB during typecheck.
  */
-// eslint-disable-next-line ts/no-explicit-any -- Mongoose's model type parameters are invariant, so only `any` accepts every model.
-export async function paginateModelData<Model extends BaseMongoosePaginateModel<any, any, any>>(
+export async function paginateModelData<Model extends AnyBaseMongoosePaginateModel>(
     ctx: Context,
     model: Model,
     query?: GetListQuery,

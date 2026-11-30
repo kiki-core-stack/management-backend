@@ -1,11 +1,10 @@
-import type { BaseMongoosePaginateModel } from '@kikiutils/mongoose/types';
+import type { AnyBaseMongoosePaginateModel } from '@kikiutils/mongoose/types';
 import type { PaginateOptions } from '@kikiutils/mongoose/types/paginate';
 import type { Context } from 'hono';
 
 import type { GetListQuery } from '@/globals/libs/get-list-query';
 
-// eslint-disable-next-line ts/no-explicit-any -- Mongoose's model type parameters are invariant, so only `any` accepts every model.
-export async function paginateModelDataWithApiResponse<Model extends BaseMongoosePaginateModel<any, any, any>>(
+export async function paginateModelDataWithApiResponse<Model extends AnyBaseMongoosePaginateModel>(
     ctx: Context,
     model: Model,
     query?: GetListQuery,
