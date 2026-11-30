@@ -8,7 +8,7 @@ export default defineRoute({ permission: adminPermissions.platform.ipAccessPolic
     async (ctx) => {
         const platformIpAccessPolicy = await PlatformIpAccessPolicyModel.findByRouteIdOrThrowNotFoundError(ctx);
         const { updatedAt, ...data } = ctx.req.valid('json');
-        await platformIpAccessPolicy.assertUpdateIfNotModified(
+        await platformIpAccessPolicy.assertUpdateIfUnmodified(
             updatedAt,
             buildUpdateQuery(
                 {

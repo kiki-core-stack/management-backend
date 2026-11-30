@@ -7,7 +7,7 @@ export default defineRoute({ permission: adminPermissions.email.senderIdentity.u
     async (ctx) => {
         const emailSenderIdentity = await EmailSenderIdentityModel.findByRouteIdOrThrowNotFoundError(ctx);
         const { updatedAt, ...data } = ctx.req.valid('json');
-        await emailSenderIdentity.assertUpdateIfNotModified(
+        await emailSenderIdentity.assertUpdateIfUnmodified(
             updatedAt,
             {
                 $set: {

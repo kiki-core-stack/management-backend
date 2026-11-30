@@ -9,7 +9,7 @@ export default defineRoute({ permission: adminPermissions.admin.role.update })(
     async (ctx) => {
         const adminRole = await AdminRoleModel.findByRouteIdOrThrowNotFoundError(ctx);
         const { updatedAt, ...data } = ctx.req.valid('json');
-        await adminRole.assertUpdateIfNotModified(
+        await adminRole.assertUpdateIfUnmodified(
             updatedAt,
             {
                 $set: {

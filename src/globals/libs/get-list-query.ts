@@ -10,6 +10,7 @@ import {
 } from 'ts-extras';
 import type { UnknownRecord } from 'type-fest';
 
+// eslint-disable-next-line ts/no-explicit-any -- Mongoose's model type parameters are invariant, so only `any` accepts every model.
 type AnyModel = Model<any, any, any, any, any, any, any>;
 
 export interface GetListQuery {
@@ -20,7 +21,7 @@ export interface GetListQuery {
     /**
      * Cast to the model's schema, so it also works in `aggregate` and `distinct`.
      */
-    filter: Record<string, any>;
+    filter: UnknownRecord;
     limit: number;
     page: number;
     skip: number;
@@ -31,7 +32,7 @@ export interface ParseGetListQueryOptions {
     /**
      * Conditions always applied, combined with the request's filter by `$and`.
      */
-    scope?: QueryFilter<any>;
+    scope?: QueryFilter<unknown>;
 }
 
 // Constants/Variables
@@ -140,10 +141,10 @@ export function parseGetListQuery(ctx: Context, model: AnyModel, options?: Parse
         sort[path] = field.startsWith('-') ? -1 : 1;
     }
 
-    let filter: Record<string, any> = {};
+    let filter: UnknownRecord = {};
     if (queries.filter?.[0]) {
         try {
-            filter = JSON.parse(queries.filter[0]);
+            filter = JSON.parse(queries.filter[0]) as UnknownRecord;
         } catch {
             badRequest();
         }
@@ -163,7 +164,7 @@ export function parseGetListQuery(ctx: Context, model: AnyModel, options?: Parse
     }
 
     try {
-        filter = model.find().setOptions({ strictQuery: 'throw' }).cast(model, filter);
+        filter = (model as Model<unknown>).find().setOptions({ strictQuery: 'throw' }).cast(model, filter) as UnknownRecord;
     } catch {
         badRequest();
     }

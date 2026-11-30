@@ -19,7 +19,7 @@ export default defineRoute({ permission: adminPermissions.sms.provider.update })
             throwFieldValidationError(['code'], appLocaleCatalogs, (messages) => messages.validation.provider.codeImmutable);
         }
 
-        await smsProvider.assertUpdateIfNotModified(
+        await smsProvider.assertUpdateIfUnmodified(
             updatedAt,
             buildUpdateQuery(
                 {

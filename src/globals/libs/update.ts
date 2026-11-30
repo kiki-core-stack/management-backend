@@ -2,7 +2,7 @@ import { objectKeys } from 'ts-extras';
 
 /**
  * Input field for updates checked against concurrent changes: the `updatedAt` the client read, passed to
- * `document.assertUpdateIfNotModified` (pack) so a stale update is rejected with `conflict`.
+ * `document.assertUpdateIfUnmodified` (`@kikiutils/mongoose`) so a stale update is rejected with `conflict`.
  */
 export const notModifiedInputShape = { updatedAt: z.strictIsoDateString() };
 

@@ -30,6 +30,7 @@ function buildSort(sort: GetListQuery['sort'], defaultSort: PaginateOptions['sor
  * Generic over the model itself: inferring the document type from the model's structure costs each distinct model
  * hundreds of MB during typecheck.
  */
+// eslint-disable-next-line ts/no-explicit-any -- Mongoose's model type parameters are invariant, so only `any` accepts every model.
 export async function paginateModelData<Model extends BaseMongoosePaginateModel<any, any, any>>(
     ctx: Context,
     model: Model,
@@ -48,7 +49,7 @@ export async function paginateModelData<Model extends BaseMongoosePaginateModel<
     }
 
     if (paginateOptions?.select) {
-        if (Array.isArray(paginateOptions.select)) fields.push(...paginateOptions.select);
+        if (Array.isArray(paginateOptions.select)) fields.push(...paginateOptions.select as string[]);
         else if (typeof paginateOptions.select === 'string') {
             fields.push(...paginateOptions.select.split(/\s+/).filter(Boolean));
         } else {

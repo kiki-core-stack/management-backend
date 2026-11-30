@@ -9,7 +9,7 @@ export default defineRoute({ permission: adminPermissions.platform.config.update
         const platformConfig = await PlatformConfigModel.findByRouteIdOrThrowNotFoundError(ctx);
         const { updatedAt, ...data } = ctx.req.valid('json');
         const config = await platformConfigVariants.parse(platformConfig.scope, data.config);
-        await platformConfig.assertUpdateIfNotModified(
+        await platformConfig.assertUpdateIfUnmodified(
             updatedAt,
             {
                 $set: {

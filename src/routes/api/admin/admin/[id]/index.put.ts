@@ -1,9 +1,6 @@
 import { AuthEventType } from '@kcs-project/pack/constants/auth';
 import { recordAuthEvent } from '@kcs-project/pack/libs/auth/event';
 import { revokeAllAuthSessionsAround } from '@kcs-project/pack/libs/auth/session';
-import type { AdminDocument } from '@kcs-project/pack/models/admin';
-import type { UpdateQuery } from 'mongoose';
-import type { SetRequired } from 'type-fest';
 
 import { adminAuthRealm } from '@/constants/admin/auth';
 import { findManageableAdminOrThrow } from '@/libs/admin/auth';
@@ -17,12 +14,12 @@ export default defineRoute({ permission: adminPermissions.admin.account.update }
         const admin = await findManageableAdminOrThrow(ctx);
 
         const { updatedAt, ...data } = ctx.req.valid('json');
-        const updateQuery: SetRequired<UpdateQuery<AdminDocument>, '$set'> = buildUpdateQuery(data, ['email']);
+        const updateQuery = buildUpdateQuery(data, ['email']);
 
         updateQuery.$set.enabled = updateQuery.$set.enabled || admin._id.equals(ctx.adminId);
 
         const adminId = admin._id.toHexString();
-        const update = async () => await admin.assertUpdateIfNotModified(updatedAt, updateQuery);
+        const update = async () => await admin.assertUpdateIfUnmodified(updatedAt, updateQuery);
         // Disabling the account or changing its password revokes all of its sessions, before and after the write.
         if (!updateQuery.$set.enabled || updateQuery.$set.password !== undefined) {
             await revokeAllAuthSessionsAround(adminAuthRealm, adminId, update);
