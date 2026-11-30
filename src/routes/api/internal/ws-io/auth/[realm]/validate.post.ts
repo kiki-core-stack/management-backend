@@ -1,12 +1,9 @@
 import { authenticateAuthConnection } from '@kcs-project/pack/libs/auth/access';
+import { createAuthRealmLookup } from '@kcs-project/pack/libs/auth/realm';
 
 import { adminAuthRealm } from '@/constants/admin/auth';
 
-const authRealmsByName = new Map([adminAuthRealm].map((realm) => [
-    realm.name,
-    realm,
-]));
-
+const findAuthRealm = createAuthRealmLookup([adminAuthRealm]);
 const jsonSchema = z.object({
     ip: z.union([
         z.ipv4(),
@@ -25,7 +22,7 @@ export default defineRoute({
     apiValidator('param', z.object({ realm: z.string().min(1) })),
     apiValidator('json', jsonSchema),
     async (ctx) => {
-        const realm = authRealmsByName.get(ctx.req.valid('param').realm);
+        const realm = findAuthRealm(ctx.req.valid('param').realm);
         if (!realm) throwApiError(apiErrors.common.notFound);
         const { ip, token } = ctx.req.valid('json');
         const session = await authenticateAuthConnection(realm, token, { ip });
