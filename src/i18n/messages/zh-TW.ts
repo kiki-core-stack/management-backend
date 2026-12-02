@@ -10,6 +10,7 @@ const permissionActions = {
 };
 
 export default {
+    apiErrors: { provider: { duplicateConfig: '已有相同設定的服務商' } },
     permissions: {
         admin: {
             'admin': '管理員',

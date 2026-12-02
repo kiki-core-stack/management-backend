@@ -1,8 +1,8 @@
+import { buildProviderCacheKey } from '@kcs-project/pack/libs/provider';
 import { EmailProviderModel } from '@kcs-project/pack/models/email/provider';
 import type { EmailProvider } from '@kcs-project/pack/models/email/provider';
 import { emailProviderConfigVariants } from '@kcs-project/pack/schemas/email';
 import type { ZodValidatorType } from '@kcs-project/pack/types';
-import { cryptoMd5 } from '@kikiutils/shared/crypto-hash';
 
 export const jsonSchemaShape = {
     apiProxyUrl: z.blankToUndefined(z.url().trim()),
@@ -17,9 +17,11 @@ export default defineRoute({ permission: adminPermissions.email.provider.create 
     apiValidator('json', jsonSchema),
     async (ctx) => {
         const data = ctx.req.valid('json');
+        const cacheKey = buildProviderCacheKey(data);
+        if (await EmailProviderModel.exists({ cacheKey })) throwApiError(apiErrors.provider.duplicateConfig);
         await EmailProviderModel.create({
             ...data,
-            cacheKey: cryptoMd5(`${data.code}${data.apiProxyUrl}${JSON.stringify(data.config)}`),
+            cacheKey,
             createdByAdmin: ctx.adminId,
         });
 

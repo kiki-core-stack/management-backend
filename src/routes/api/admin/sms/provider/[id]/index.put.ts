@@ -1,6 +1,6 @@
+import { buildProviderCacheKey } from '@kcs-project/pack/libs/provider';
 import { SmsProviderModel } from '@kcs-project/pack/models/sms/provider';
 import { smsProviderConfigVariants } from '@kcs-project/pack/schemas/sms';
-import { cryptoMd5 } from '@kikiutils/shared/crypto-hash';
 
 import { jsonSchemaShape } from '../index.post';
 
@@ -19,7 +19,15 @@ export default defineRoute({ permission: adminPermissions.sms.provider.update })
             throwFieldValidationError(['code'], appLocaleCatalogs, (messages) => messages.validation.provider.codeImmutable);
         }
 
-        const cacheKey = cryptoMd5(`${data.code}${data.apiProxyUrl}${JSON.stringify(data.config)}`);
+        const cacheKey = buildProviderCacheKey(data);
+        // The duplicate is the whole code/proxy/config combination, so it is not reported on a single field.
+        const duplicateProvider = await SmsProviderModel.exists({
+            _id: { $ne: smsProvider._id },
+            cacheKey,
+        });
+
+        if (duplicateProvider) throwApiError(apiErrors.provider.duplicateConfig);
+
         const updateQuery = buildUpdateQuery(
             {
                 ...data,
