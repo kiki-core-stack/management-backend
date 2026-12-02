@@ -60,6 +60,7 @@ export default {
             'sms.provider.create': permissionActions.create,
             'sms.provider.delete': permissionActions.delete,
             'sms.provider.list': permissionActions.list,
+            'sms.provider.refreshBalance': '刷新點數',
             'sms.provider.toggle': permissionActions.toggle,
             'sms.provider.update': permissionActions.update,
             'sms.sendRecord': '簡訊發送紀錄',

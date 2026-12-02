@@ -7,6 +7,7 @@ export const sms = {
                 create: { requires: ['list'] },
                 delete: { requires: ['list'] },
                 list: {},
+                refreshBalance: { requires: ['list'] },
                 toggle: { requires: ['list'] },
                 update: { requires: ['list'] },
             },

@@ -19,17 +19,30 @@ export default defineRoute({ permission: adminPermissions.sms.provider.update })
             throwFieldValidationError(['code'], appLocaleCatalogs, (messages) => messages.validation.provider.codeImmutable);
         }
 
-        await smsProvider.assertUpdateIfUnmodified(
-            updatedAt,
-            buildUpdateQuery(
-                {
-                    ...data,
-                    cacheKey: cryptoMd5(`${data.code}${data.apiProxyUrl}${JSON.stringify(data.config)}`),
-                    editedByAdmin: ctx.adminId,
-                },
-                ['apiProxyUrl'],
-            ),
+        const cacheKey = cryptoMd5(`${data.code}${data.apiProxyUrl}${JSON.stringify(data.config)}`);
+        const updateQuery = buildUpdateQuery(
+            {
+                ...data,
+                cacheKey,
+                editedByAdmin: ctx.adminId,
+            },
+            ['apiProxyUrl'],
         );
+
+        // A different config or proxy may be a different account, so the stored balance no longer applies.
+        if (cacheKey !== smsProvider.cacheKey) {
+            Object.assign(
+                updateQuery,
+                {
+                    $unset: {
+                        ...updateQuery.$unset,
+                        balance: true,
+                    },
+                },
+            );
+        }
+
+        await smsProvider.assertUpdateIfUnmodified(updatedAt, updateQuery);
 
         return ctx.createApiSuccessResponse();
     },

@@ -62,6 +62,7 @@ export default {
             'sms.provider.create': permissionActions.create,
             'sms.provider.delete': permissionActions.delete,
             'sms.provider.list': permissionActions.list,
+            'sms.provider.refreshBalance': 'Refresh balance',
             'sms.provider.toggle': permissionActions.toggle,
             'sms.provider.update': permissionActions.update,
             'sms.sendRecord': 'SMS send records',
