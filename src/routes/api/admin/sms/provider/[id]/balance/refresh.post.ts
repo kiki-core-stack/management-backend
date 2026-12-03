@@ -1,13 +1,15 @@
+import { ProviderError } from '@kcs-project/pack/libs/provider/errors/provider-error';
 import { SmsProviderModel } from '@kcs-project/pack/models/sms/provider';
-import { getOrCreateSmsProviderInstance } from '@kcs-project/pack/providers/sms';
+import { smsProviders } from '@kcs-project/pack/providers/sms';
 
 export default defineRoute({ permission: adminPermissions.sms.provider.refreshBalance })(
     async (ctx) => {
         const smsProvider = await SmsProviderModel.findByRouteIdOrThrowNotFoundError(ctx);
         let balance: string;
         try {
-            balance = await getOrCreateSmsProviderInstance(smsProvider.toObject()).getAccountBalance();
+            balance = await smsProviders.get(smsProvider.toObject()).getAccountBalance();
         } catch (error) {
+            if (!(error instanceof ProviderError)) throw error;
             // The stored balance is kept when the query fails.
             throwApiError(
                 apiErrors.common.serviceUnavailable,

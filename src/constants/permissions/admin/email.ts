@@ -5,7 +5,6 @@ export const email = {
         provider: {
             children: {
                 create: { requires: ['list'] },
-                delete: { requires: ['list'] },
                 list: {},
                 toggle: { requires: ['list'] },
                 update: { requires: ['list'] },

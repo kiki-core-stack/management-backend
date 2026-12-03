@@ -5,7 +5,6 @@ export const sms = {
         provider: {
             children: {
                 create: { requires: ['list'] },
-                delete: { requires: ['list'] },
                 list: {},
                 refreshBalance: { requires: ['list'] },
                 toggle: { requires: ['list'] },
