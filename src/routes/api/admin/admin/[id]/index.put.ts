@@ -1,5 +1,3 @@
-import { AuthEventType } from '@kcs-project/pack/constants/auth';
-import { recordAuthEvent } from '@kcs-project/pack/libs/auth/event';
 import { revokeAllAuthSessionsAround } from '@kcs-project/pack/libs/auth/session';
 
 import { adminAuthRealm } from '@/constants/admin/auth';
@@ -9,7 +7,7 @@ import { clearAdminPermissionCache } from '@/libs/admin/permission';
 import { jsonSchema } from '../index.post';
 
 export default defineRoute({ permission: adminPermissions.admin.account.update })(
-    apiValidator('json', jsonSchema.extend(notModifiedInputShape)),
+    apiValidator('json', jsonSchema.omit({ password: true }).extend(notModifiedInputShape)),
     async (ctx) => {
         const admin = await findManageableAdminOrThrow(ctx);
 
@@ -22,29 +20,9 @@ export default defineRoute({ permission: adminPermissions.admin.account.update }
 
         const adminId = admin._id.toHexString();
         const update = async () => await admin.assertUpdateIfUnmodified(updatedAt, updateQuery);
-        // Disabling the account or changing its password revokes all of its sessions, before and after the write.
-        if (!updateQuery.$set.enabled || updateQuery.$set.password !== undefined) {
-            await revokeAllAuthSessionsAround(adminAuthRealm, adminId, update);
-        } else await update();
-
-        if (updateQuery.$set.password !== undefined) {
-            await recordAuthEvent(
-                adminAuthRealm,
-                {
-                    actor: {
-                        principalId: ctx.adminId!.toHexString(),
-                        realm: adminAuthRealm.name,
-                    },
-                    principalId: adminId,
-                    request: {
-                        ip: getClientIp(ctx),
-                        userAgent: ctx.req.header('user-agent'),
-                    },
-                    sessionId: ctx.authSession?.id,
-                    type: AuthEventType.PasswordReset,
-                },
-            );
-        }
+        // Disabling the account revokes all of its sessions, before and after the write.
+        if (!updateQuery.$set.enabled) await revokeAllAuthSessionsAround(adminAuthRealm, adminId, update);
+        else await update();
 
         if (!isEqual(admin.roles.toSorted(), updateQuery.$set.roles?.toSorted())) {
             await clearAdminPermissionCache(adminId).catch(logger.error);

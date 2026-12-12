@@ -8,7 +8,7 @@ export const jsonSchema = z.object({
     account: z.string().trim().min(1).max(64),
     email: z.blankToUndefined(z.email().trim().toLowerCase()),
     enabled: z.boolean(),
-    password: z.blankToUndefined(strongPasswordSchema),
+    password: strongPasswordSchema,
     roles: z.array(
         z.objectId().refine(
             async (_id) => !!await AdminRoleModel.exists({ _id }),
@@ -18,6 +18,6 @@ export const jsonSchema = z.object({
 }) satisfies ZodValidatorType<Admin, 'isSuperAdmin'>;
 
 export default defineRoute({ permission: adminPermissions.admin.account.create })(
-    apiValidator('json', jsonSchema.extend({ password: strongPasswordSchema })),
+    apiValidator('json', jsonSchema),
     async (ctx) => ctx.createApiSuccessResponse(await AdminModel.create(ctx.req.valid('json'))),
 );
