@@ -1,4 +1,3 @@
-export * as admin from './admin';
 export * as provider from './provider';
 
 // Pack errors are re-exported per namespace; `export * from '<package>'` breaks bundled builds (see core/build.ts).

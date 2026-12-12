@@ -10,7 +10,6 @@ export const admin = {
                         'admin.role.list',
                     ],
                 },
-                delete: { requires: ['list'] },
                 list: {},
                 manageSecurity: { requires: ['list'] },
                 toggle: { requires: ['list'] },

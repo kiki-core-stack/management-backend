@@ -8,7 +8,7 @@
 
 - 圖片上傳回傳 `{ id, path }`。只存 File id 的欄位（例如列表縮圖）以 `/api/file/redirect/<id>` 顯示，301 轉到 `/files/<key>` 並可被瀏覽器快取；富文字等直接寫進內容的網址存回傳的 `path`，不經過 redirect。
 - `routes/api/internal/ws-io/` 是 ws.io-server 呼叫的內部路由，gateway 不對外開放；以 `x-ws-io-introspection-token` 標頭比對 `WS_IO_INTROSPECTION_TOKEN`。
-- 管理員權限快取（Redis versioned cache）：變更管理員的身分組或刪除管理員時要清除該管理員的快取，更新身分組時要清除全部。
+- 管理員權限快取（Redis versioned cache）：變更管理員的身分組時要清除該管理員的快取，更新身分組時要清除全部。
 
 ## 新增路由與權限
 
@@ -40,7 +40,7 @@ async (ctx) => {
 - 管理管理員安全性的路由（`routes/api/admin/admin/[id]/security/`，用 `defineAdminAuthManagementRoute`）需要 `admin.account.manageSecurity`，對象可以是自己；操作者需在自己的工作階段驗證身分。
 - 安全性紀錄列表（兩個 `security/event/list.get.ts`）是本 repo 自己的路由，查詢條件強制限定為目標管理員的事件。
 - `profile` 回傳 `restricted`，前端據此在受限工作階段（需要雙重驗證但尚未綁定）只顯示綁定畫面。
-- 管理端變更管理員密碼時另寫入 `PasswordReset` 事件，操作者為目前管理員。
+- 管理員不提供刪除、只能停用，`AdminLog` 與各 model 的 `createdByAdmin`／`editedByAdmin` 因此一律指向存在的帳號。編輯管理員（`PUT`）不接受密碼，重設他人密碼只走上述安全性路由（`security/password/reset`）。
 
 ## 新增身分
 

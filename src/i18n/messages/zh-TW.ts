@@ -10,16 +10,12 @@ const permissionActions = {
 };
 
 export default {
-    apiErrors: {
-        admin: { cannotDeleteSelf: '不能刪除自己的帳號' },
-        provider: { duplicateConfig: '已有相同設定的服務商' },
-    },
+    apiErrors: { provider: { duplicateConfig: '已有相同設定的服務商' } },
     permissions: {
         admin: {
             'admin': '管理員',
             'admin.account': '管理員帳號',
             'admin.account.create': permissionActions.create,
-            'admin.account.delete': permissionActions.delete,
             'admin.account.list': permissionActions.list,
             'admin.account.manageSecurity': '查看安全性紀錄、管理登入裝置與雙重驗證',
             'admin.account.toggle': permissionActions.toggle,

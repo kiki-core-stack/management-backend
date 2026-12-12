@@ -12,16 +12,12 @@ const permissionActions = {
 };
 
 export default {
-    apiErrors: {
-        admin: { cannotDeleteSelf: 'You cannot delete your own account' },
-        provider: { duplicateConfig: 'A provider with the same settings already exists' },
-    },
+    apiErrors: { provider: { duplicateConfig: 'A provider with the same settings already exists' } },
     permissions: {
         admin: {
             'admin': 'Admins',
             'admin.account': 'Admin accounts',
             'admin.account.create': permissionActions.create,
-            'admin.account.delete': permissionActions.delete,
             'admin.account.list': permissionActions.list,
             'admin.account.manageSecurity': 'View security events, manage signed-in devices and two-factor authentication',
             'admin.account.toggle': permissionActions.toggle,
