@@ -10,7 +10,10 @@ const permissionActions = {
 };
 
 export default {
-    apiErrors: { provider: { duplicateConfig: '已有相同設定的服務商' } },
+    apiErrors: {
+        admin: { cannotDeleteSelf: '不能刪除自己的帳號' },
+        provider: { duplicateConfig: '已有相同設定的服務商' },
+    },
     permissions: {
         admin: {
             'admin': '管理員',

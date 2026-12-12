@@ -6,7 +6,7 @@ import { clearAdminPermissionCache } from '@/libs/admin/permission';
 
 export default defineRoute({ permission: adminPermissions.admin.account.delete })(async (ctx) => {
     const admin = await findManageableAdminOrThrow(ctx);
-    if (admin._id.equals(ctx.adminId)) throwApiError(apiErrors.common.conflict);
+    if (admin._id.equals(ctx.adminId)) throwApiError(apiErrors.admin.cannotDeleteSelf);
     await admin.deleteOne();
     await deleteAuthPrincipalData(adminAuthRealm, admin.id);
     clearAdminPermissionCache(admin.id).catch(logger.error);

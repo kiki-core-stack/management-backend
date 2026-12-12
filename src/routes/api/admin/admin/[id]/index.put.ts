@@ -14,9 +14,11 @@ export default defineRoute({ permission: adminPermissions.admin.account.update }
         const admin = await findManageableAdminOrThrow(ctx);
 
         const { updatedAt, ...data } = ctx.req.valid('json');
-        const updateQuery = buildUpdateQuery(data, ['email']);
+        if (!data.enabled && admin._id.equals(ctx.adminId)) {
+            throwFieldValidationError(['enabled'], appLocaleCatalogs, (messages) => messages.validation.admin.cannotDisableSelf);
+        }
 
-        updateQuery.$set.enabled = updateQuery.$set.enabled || admin._id.equals(ctx.adminId);
+        const updateQuery = buildUpdateQuery(data, ['email']);
 
         const adminId = admin._id.toHexString();
         const update = async () => await admin.assertUpdateIfUnmodified(updatedAt, updateQuery);
