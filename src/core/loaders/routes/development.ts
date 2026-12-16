@@ -3,6 +3,7 @@ import { registerRoute } from '../../libs/router/registry';
 import { logger } from '../../logger';
 import type { RouteModuleEntry } from '../../types/route';
 
+// Log and skip broken routes so dev keeps running; the generated production loader imports statically, so any failure there fails the worker.
 const startTime = performance.now();
 const routeDefinitions = await discoverRouteDefinitions();
 const routeModules = await Promise.all(

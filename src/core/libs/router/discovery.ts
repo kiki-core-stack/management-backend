@@ -8,6 +8,11 @@ import type {
 } from '../../types/route';
 
 // Functions
+
+/**
+ * Route files: `<path>[/index].<method>[.dev|.prod].{ts,mjs}`; `[x]` → `:x`.
+ * e.g. `users/[id]/index.get.prod.ts` → `GET /users/:id`, loaded in production only.
+ */
 export async function discoverRouteDefinitions() {
     const envSuffix = process.env.NODE_ENV === 'production' ? 'prod' : 'dev';
     const filePattern = new RegExp(
