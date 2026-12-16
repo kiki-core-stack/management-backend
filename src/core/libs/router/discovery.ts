@@ -46,8 +46,8 @@ function routePathToRank(path: string) {
     const segments = path.split('/');
     // Compared as strings: segment by segment from the left, so a static prefix outranks any later param.
     return segments.map((segment, i) => {
-        if (segment === '*') return i === segments.length - 1 ? '4' : '3';
-        if (segment.startsWith(':')) return segment.includes('.') ? '1' : '2';
-        return '0';
+        if (segment === '*') return i === segments.length - 1 ? '3' : '2';
+        // Hono reads `:name.json` as a param named `name.json`, not as a suffix constraint.
+        return segment.startsWith(':') ? '1' : '0';
     }).join('');
 }

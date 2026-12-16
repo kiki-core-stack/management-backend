@@ -70,3 +70,18 @@ it('ranks a static segment above a param in an earlier position', async () => {
         '/:org/members/list',
     ]);
 });
+
+it('ranks a dotted param like any other param', async () => {
+    await using project = await createCoreProject();
+    const routes = project.join('src/routes');
+    for (const file of [
+        'files/[name].json/[action].get.ts',
+        'files/[name]/download.get.ts',
+    ]) await Bun.write(routes.join(file).value, '');
+
+    const { discoverRouteDefinitions } = await import(project.join('src/core/libs/router/discovery.ts').value) as typeof Discovery;
+    expect((await discoverRouteDefinitions()).map(({ path }) => path)).toEqual([
+        '/files/:name/download',
+        '/files/:name.json/:action',
+    ]);
+});
