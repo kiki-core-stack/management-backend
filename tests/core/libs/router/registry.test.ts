@@ -128,3 +128,30 @@ it('rejects middleware registered after the routes are loaded', () => {
     expect(() => useRouteMiddleware('/*', async (_ctx, _route, next) => await next()))
         .toThrow('Route middlewares must be registered before routes are loaded');
 });
+
+it('rejects route middleware patterns that matched no routes', async () => {
+    await using freshProject = await createCoreProject();
+    const freshCore = freshProject.join('src/core');
+    const { defineRoute: defineFreshRoute } = await import(freshCore.join('globals/route.ts').value) as typeof RouteGlobals;
+    const {
+        registerRoutes,
+        useRouteMiddleware: useFreshRouteMiddleware,
+    } = await import(freshCore.join('libs/router/registry.ts').value) as typeof Registry;
+
+    for (const pattern of [
+        '/admin/*',
+        '/admin/:orgId/*',
+        '/users',
+    ]) {
+        useFreshRouteMiddleware(pattern, async (_ctx, _route, next) => await next());
+    }
+
+    expect(() => registerRoutes([
+        {
+            filePath: 'admin/[org]/users.get.ts',
+            method: 'get',
+            module: { default: defineFreshRoute()((ctx) => ctx.text('users')) },
+            path: '/admin/:org/users',
+        },
+    ])).toThrow('Route middleware patterns matched no routes: /admin/:orgId/*, /users');
+});
