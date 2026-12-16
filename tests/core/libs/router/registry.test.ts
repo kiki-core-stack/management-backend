@@ -5,7 +5,6 @@ import {
     expectTypeOf,
     it,
 } from 'bun:test';
-import { join } from 'node:path';
 
 import { validator } from 'hono/validator';
 
@@ -17,10 +16,10 @@ import { createCoreProject } from '../../../helpers/core-project';
 
 const project = await createCoreProject();
 afterAll(async () => await project.remove());
-const core = join(project.path, 'src/core');
-const { honoApp } = await import(join(core, 'app.ts')) as typeof App;
-const { defineRoute } = await import(join(core, 'globals/route.ts')) as typeof RouteGlobals;
-const { registerRoute, useRouteMiddleware } = await import(join(core, 'libs/router/registry.ts')) as typeof Registry;
+const core = project.join('src/core');
+const { honoApp } = await import(core.join('app.ts').value) as typeof App;
+const { defineRoute } = await import(core.join('globals/route.ts').value) as typeof RouteGlobals;
+const { registerRoute, useRouteMiddleware } = await import(core.join('libs/router/registry.ts').value) as typeof Registry;
 
 beforeAll(() => {
     useRouteMiddleware(
@@ -111,7 +110,48 @@ it('reports both files when the method and path are registered twice', () => {
     })).toThrow('Duplicate route GET /users/:id at users/[id]/index.get.ts, already registered by users/[id].get.ts');
 });
 
+it.each([
+    'users/*',
+    '/users*',
+    '/users/*/posts',
+])(
+    'rejects the route middleware pattern %s',
+    async (pattern) => {
+        await using freshProject = await createCoreProject();
+        const { useRouteMiddleware: useFreshRouteMiddleware } = await import(freshProject.join('src/core/libs/router/registry.ts').value) as typeof Registry;
+        expect(() => useFreshRouteMiddleware(pattern, async (_ctx, _route, next) => await next()))
+            .toThrow(`Invalid route middleware pattern: ${pattern}`);
+    },
+);
+
 it('rejects middleware registered after the routes are loaded', () => {
     expect(() => useRouteMiddleware('/*', async (_ctx, _route, next) => await next()))
         .toThrow('Route middlewares must be registered before routes are loaded');
+});
+
+it('rejects route middleware patterns that matched no routes', async () => {
+    await using freshProject = await createCoreProject();
+    const freshCore = freshProject.join('src/core');
+    const { defineRoute: defineFreshRoute } = await import(freshCore.join('globals/route.ts').value) as typeof RouteGlobals;
+    const {
+        registerRoutes,
+        useRouteMiddleware: useFreshRouteMiddleware,
+    } = await import(freshCore.join('libs/router/registry.ts').value) as typeof Registry;
+
+    for (const pattern of [
+        '/admin/*',
+        '/admin/:orgId/*',
+        '/users',
+    ]) {
+        useFreshRouteMiddleware(pattern, async (_ctx, _route, next) => await next());
+    }
+
+    expect(() => registerRoutes([
+        {
+            filePath: 'admin/[org]/users.get.ts',
+            method: 'get',
+            module: { default: defineFreshRoute()((ctx) => ctx.text('users')) },
+            path: '/admin/:org/users',
+        },
+    ])).toThrow('Route middleware patterns matched no routes: /admin/:orgId/*, /users');
 });

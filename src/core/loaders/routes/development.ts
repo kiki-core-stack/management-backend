@@ -1,8 +1,12 @@
 import { discoverRouteDefinitions } from '../../libs/router/discovery';
-import { registerRoute } from '../../libs/router/registry';
+import {
+    assertRouteMiddlewaresMatched,
+    registerRoute,
+} from '../../libs/router/registry';
 import { logger } from '../../logger';
 import type { RouteModuleEntry } from '../../types/route';
 
+// Log and skip broken routes so dev keeps running; the generated production loader imports statically, so any failure there fails the worker.
 const startTime = performance.now();
 const routeDefinitions = await discoverRouteDefinitions();
 const routeModules = await Promise.all(
@@ -29,6 +33,12 @@ for (const [index, routeDefinition] of routeDefinitions.entries()) {
     } catch (error) {
         logger.error((error as Error).message);
     }
+}
+
+try {
+    assertRouteMiddlewaresMatched();
+} catch (error) {
+    logger.error((error as Error).message);
 }
 
 logger.success(`Registered ${registeredRouteCount} routes in ${(performance.now() - startTime).toFixed(2)}ms`);
