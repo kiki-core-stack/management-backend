@@ -5,7 +5,6 @@ import {
     expectTypeOf,
     it,
 } from 'bun:test';
-import { join } from 'node:path';
 
 import { validator } from 'hono/validator';
 
@@ -17,10 +16,10 @@ import { createCoreProject } from '../../../helpers/core-project';
 
 const project = await createCoreProject();
 afterAll(async () => await project.remove());
-const core = join(project.path, 'src/core');
-const { honoApp } = await import(join(core, 'app.ts')) as typeof App;
-const { defineRoute } = await import(join(core, 'globals/route.ts')) as typeof RouteGlobals;
-const { registerRoute, useRouteMiddleware } = await import(join(core, 'libs/router/registry.ts')) as typeof Registry;
+const core = project.join('src/core');
+const { honoApp } = await import(core.join('app.ts').value) as typeof App;
+const { defineRoute } = await import(core.join('globals/route.ts').value) as typeof RouteGlobals;
+const { registerRoute, useRouteMiddleware } = await import(core.join('libs/router/registry.ts').value) as typeof Registry;
 
 beforeAll(() => {
     useRouteMiddleware(
