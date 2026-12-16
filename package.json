@@ -21,9 +21,9 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests/core"
   },
   "dependencies": {
-    "@kcs-project/pack": "git+https://github.com/kiki-core-stack/pack#26ee80a586bfa44d2f99285ec5ef42470cf9068f",
+    "@kcs-project/pack": "git+https://github.com/kiki-core-stack/pack#8495124b87f6c1cc90ac172b728d0ea8b69f0bc9",
     "@kikiutils/mongoose": "^11.0.0",
-    "@kikiutils/shared": "^25.0.1",
+    "@kikiutils/shared": "^25.1.0",
     "@simplewebauthn/server": "^14.2.0",
     "@sylke/email-validation": "^1.0.0",
     "es-toolkit": "^1.54.0",
@@ -49,7 +49,7 @@
     "pretty-bytes": "^7.2.0",
     "type-fest": "^6.0.3",
     "typescript": "^6.0.3",
-    "unimport": "^7.0.3"
+    "unimport": "^7.2.0"
   },
   "overrides": {
     "@types/node": "^26.0.0",
