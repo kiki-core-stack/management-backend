@@ -2,7 +2,6 @@ import {
     expect,
     it,
 } from 'bun:test';
-import { join } from 'node:path';
 
 import { objectEntries } from 'ts-extras';
 
@@ -29,7 +28,7 @@ it('injects aliased and extensionless re-exports only into source modules', asyn
         `,
     };
 
-    for (const [file, contents] of objectEntries(files)) await Bun.write(join(project.path, file), contents);
+    for (const [file, contents] of objectEntries(files)) await Bun.write(project.join(file).value, contents);
 
     const result = Bun.spawnSync(
         [
@@ -40,13 +39,13 @@ it('injects aliased and extensionless re-exports only into source modules', asyn
             './main.ts',
         ],
         {
-            cwd: project.path,
+            cwd: project.value,
             stderr: 'pipe',
         },
     );
 
     expect(result.exitCode, result.stderr.toString()).toBe(0);
-    expect(await Bun.file(join(project.path, 'result.json')).json()).toEqual([
+    expect(await Bun.file(project.join('result.json').value).json()).toEqual([
         [
             125,
             'TWD',

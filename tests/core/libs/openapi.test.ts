@@ -2,7 +2,6 @@ import {
     expect,
     it,
 } from 'bun:test';
-import { join } from 'node:path';
 
 import { describeRoute } from 'hono-openapi';
 import * as z from 'zod';
@@ -14,9 +13,9 @@ import { createCoreProject } from '../../helpers/core-project';
 
 it('merges route responses by status and replaces shared defaults for an overridden method', async () => {
     await using project = await createCoreProject();
-    const core = join(project.path, 'src/core');
-    const { honoApp } = await import(join(core, 'app.ts')) as typeof App;
-    const { createOpenApiDocumentHandler, routeDocsToDescribeRouteOptions } = await import(join(core, 'libs/openapi.ts')) as typeof OpenApi;
+    const core = project.join('src/core');
+    const { honoApp } = await import(core.join('app.ts').value) as typeof App;
+    const { createOpenApiDocumentHandler, routeDocsToDescribeRouteOptions } = await import(core.join('libs/openapi.ts').value) as typeof OpenApi;
 
     honoApp.get('/users/:id', describeRoute(routeDocsToDescribeRouteOptions({ responses: { 200: z.number() } })), (ctx) => ctx.json(42));
     honoApp.post('/users', describeRoute({ summary: 'Create user' }), (ctx) => ctx.text('created', 201));

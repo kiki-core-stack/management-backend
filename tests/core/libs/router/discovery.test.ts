@@ -2,7 +2,6 @@ import {
     expect,
     it,
 } from 'bun:test';
-import { join } from 'node:path';
 
 import type * as Discovery from '@/core/libs/router/discovery';
 
@@ -15,7 +14,7 @@ it.serial.each([
     'discovers and orders the file routes for %s',
     async (environment) => {
         await using project = await createCoreProject();
-        const routes = join(project.path, 'src/routes');
+        const routes = project.join('src/routes');
         for (const file of [
             'index.get.ts',
             'users/[id].get.ts',
@@ -24,9 +23,9 @@ it.serial.each([
             'mode.get.dev.ts',
             'mode.get.prod.ts',
             'helper.ts',
-        ]) await Bun.write(join(routes, file), '');
+        ]) await Bun.write(routes.join(file).value, '');
 
-        const { discoverRouteDefinitions } = await import(join(project.path, 'src/core/libs/router/discovery.ts')) as typeof Discovery;
+        const { discoverRouteDefinitions } = await import(project.join('src/core/libs/router/discovery.ts').value) as typeof Discovery;
         const previousEnvironment = process.env.NODE_ENV;
         process.env.NODE_ENV = environment;
         try {
@@ -38,11 +37,11 @@ it.serial.each([
             ]));
 
             expect(byFile).toEqual({
-                [join(routes, 'index.get.ts')]: 'get /',
-                [join(routes, modeFile)]: 'get /mode',
-                [join(routes, 'users/me.get.mjs')]: 'get /users/me',
-                [join(routes, 'users/[id].get.ts')]: 'get /users/:id',
-                [join(routes, 'users/[id]/index.post.ts')]: 'post /users/:id',
+                [routes.join('index.get.ts').value]: 'get /',
+                [routes.join(modeFile).value]: 'get /mode',
+                [routes.join('users/me.get.mjs').value]: 'get /users/me',
+                [routes.join('users/[id].get.ts').value]: 'get /users/:id',
+                [routes.join('users/[id]/index.post.ts').value]: 'post /users/:id',
             });
 
             expect(definitions.find(({ path }) => path.startsWith('/users/'))?.path).toBe('/users/me');
@@ -52,3 +51,37 @@ it.serial.each([
         }
     },
 );
+
+it('ranks a static segment above a param in an earlier position', async () => {
+    await using project = await createCoreProject();
+    const routes = project.join('src/routes');
+    for (const file of [
+        '[org]/members/list.get.ts',
+        '[tenant]/settings.get.ts',
+        'users/[id].get.ts',
+        'users/[id]/[tab].get.ts',
+    ]) await Bun.write(routes.join(file).value, '');
+
+    const { discoverRouteDefinitions } = await import(project.join('src/core/libs/router/discovery.ts').value) as typeof Discovery;
+    expect((await discoverRouteDefinitions()).map(({ path }) => path)).toEqual([
+        '/users/:id',
+        '/users/:id/:tab',
+        '/:tenant/settings',
+        '/:org/members/list',
+    ]);
+});
+
+it('ranks a dotted param like any other param', async () => {
+    await using project = await createCoreProject();
+    const routes = project.join('src/routes');
+    for (const file of [
+        'files/[name].json/[action].get.ts',
+        'files/[name]/download.get.ts',
+    ]) await Bun.write(routes.join(file).value, '');
+
+    const { discoverRouteDefinitions } = await import(project.join('src/core/libs/router/discovery.ts').value) as typeof Discovery;
+    expect((await discoverRouteDefinitions()).map(({ path }) => path)).toEqual([
+        '/files/:name/download',
+        '/files/:name.json/:action',
+    ]);
+});

@@ -1,29 +1,21 @@
-import {
-    cp,
-    mkdtempDisposable,
-    symlink,
-} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import {
-    basename,
-    join,
-} from 'node:path';
 
-const root = join(import.meta.dirname, '../..');
+import { Path } from '@kikiutils/shared/classes/path';
+
+const root = new Path(import.meta.dirname).parent.parent;
 
 export async function createCoreProject() {
-    const directory = await mkdtempDisposable(join(tmpdir(), 'auto-hono.[test]-'));
+    const directory = await Path.mkdtempDisposable(new Path(tmpdir(), 'auto-hono.[test]-'));
     try {
-        await cp(
-            join(root, 'src/core'),
-            join(directory.path, 'src/core'),
+        await root.join('src/core').cp(
+            directory.join('src/core'),
             {
-                filter: (path) => basename(path) !== '.generated',
+                filter: (path) => new Path(path).basename() !== '.generated',
                 recursive: true,
             },
         );
 
-        await symlink(join(root, 'node_modules'), join(directory.path, 'node_modules'), 'junction');
+        await directory.join('node_modules').symlinkTo(root.join('node_modules'), 'junction');
         return directory;
     } catch (error) {
         await directory.remove();
