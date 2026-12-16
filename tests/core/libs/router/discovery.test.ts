@@ -51,3 +51,22 @@ it.serial.each([
         }
     },
 );
+
+it('ranks a static segment above a param in an earlier position', async () => {
+    await using project = await createCoreProject();
+    const routes = project.join('src/routes');
+    for (const file of [
+        '[org]/members/list.get.ts',
+        '[tenant]/settings.get.ts',
+        'users/[id].get.ts',
+        'users/[id]/[tab].get.ts',
+    ]) await Bun.write(routes.join(file).value, '');
+
+    const { discoverRouteDefinitions } = await import(project.join('src/core/libs/router/discovery.ts').value) as typeof Discovery;
+    expect((await discoverRouteDefinitions()).map(({ path }) => path)).toEqual([
+        '/users/:id',
+        '/users/:id/:tab',
+        '/:tenant/settings',
+        '/:org/members/list',
+    ]);
+});

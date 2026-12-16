@@ -14,7 +14,7 @@ import { createResponseValidationMiddleware } from '../response-validation';
 
 interface RouteMiddleware {
     handler: RouteMiddlewareHandler;
-    pattern: string;
+    matches: (path: string) => boolean;
 }
 
 // Constants/Variables
@@ -26,12 +26,6 @@ const routeMiddlewares: RouteMiddleware[] = [];
 // Functions
 export const getRegisteredRoutes = (): readonly RegisteredRoute[] => registeredRoutes;
 const isRouteHandlers = (value: unknown): value is RouteHandlers => Array.isArray(value) && routeMetaSymbol in value;
-
-function matchesRoutePattern(pattern: string, path: string) {
-    if (!pattern.endsWith('/*')) return pattern === path;
-    const prefix = pattern.slice(0, -2);
-    return path === prefix || path.startsWith(`${prefix}/`);
-}
 
 export function registerRoute(entry: RouteModuleEntry) {
     isRouteRegistrationStarted = true;
@@ -59,7 +53,7 @@ export function registerRoute(entry: RouteModuleEntry) {
     ];
 
     for (const routeMiddleware of routeMiddlewares) {
-        if (!matchesRoutePattern(routeMiddleware.pattern, route.path)) continue;
+        if (!routeMiddleware.matches(route.path)) continue;
         chain.push(async (ctx, next) => await routeMiddleware.handler(ctx, route, next));
     }
 
@@ -81,12 +75,15 @@ export function registerRoutes(entries: RouteModuleEntry[]) {
  */
 export function useRouteMiddleware(pattern: string, handler: RouteMiddlewareHandler) {
     if (isRouteRegistrationStarted) throw new Error('Route middlewares must be registered before routes are loaded');
-    if (!pattern.startsWith('/') || pattern.slice(0, -1).includes('*')) {
+    const prefix = pattern.endsWith('/*') ? pattern.slice(0, -2) : undefined;
+    if (!pattern.startsWith('/') || (prefix ?? pattern).includes('*')) {
         throw new Error(`Invalid route middleware pattern: ${pattern}`);
     }
 
     routeMiddlewares.push({
         handler,
-        pattern,
+        matches: prefix === undefined
+            ? (path) => path === pattern
+            : (path) => path === prefix || path.startsWith(`${prefix}/`),
     });
 }

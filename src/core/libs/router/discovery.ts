@@ -1,5 +1,7 @@
 import { Glob } from 'bun';
 
+import { sortBy } from 'es-toolkit/array';
+
 import * as corePaths from '../../constants/paths';
 import { allowedRouteHttpMethods } from '../../constants/route';
 import type {
@@ -36,16 +38,16 @@ export async function discoverRouteDefinitions() {
         });
     }
 
-    if (routeDefinitions.length < 2) return routeDefinitions;
-    const byRank = Map.groupBy(routeDefinitions, (route) => routePathToRank(route.path));
-    return Array.from(byRank).sort(([a], [b]) => a - b).flatMap(([, routes]) => routes);
+    // Hono runs matching routes in registration order, so register the most specific first.
+    return sortBy(routeDefinitions, [(route) => routePathToRank(route.path)]);
 }
 
 function routePathToRank(path: string) {
     const segments = path.split('/');
-    return +segments.map((segment, i) => {
-        if (segment === '*') return i === segments.length - 1 ? 1e12 : 1e10;
-        if (segment.startsWith(':')) return segment.includes('.') ? 11 : 111;
-        return 1;
+    // Compared as strings: segment by segment from the left, so a static prefix outranks any later param.
+    return segments.map((segment, i) => {
+        if (segment === '*') return i === segments.length - 1 ? '4' : '3';
+        if (segment.startsWith(':')) return segment.includes('.') ? '1' : '2';
+        return '0';
     }).join('');
 }

@@ -110,6 +110,20 @@ it('reports both files when the method and path are registered twice', () => {
     })).toThrow('Duplicate route GET /users/:id at users/[id]/index.get.ts, already registered by users/[id].get.ts');
 });
 
+it.each([
+    'users/*',
+    '/users*',
+    '/users/*/posts',
+])(
+    'rejects the route middleware pattern %s',
+    async (pattern) => {
+        await using freshProject = await createCoreProject();
+        const { useRouteMiddleware: useFreshRouteMiddleware } = await import(freshProject.join('src/core/libs/router/registry.ts').value) as typeof Registry;
+        expect(() => useFreshRouteMiddleware(pattern, async (_ctx, _route, next) => await next()))
+            .toThrow(`Invalid route middleware pattern: ${pattern}`);
+    },
+);
+
 it('rejects middleware registered after the routes are loaded', () => {
     expect(() => useRouteMiddleware('/*', async (_ctx, _route, next) => await next()))
         .toThrow('Route middlewares must be registered before routes are loaded');
