@@ -14,7 +14,9 @@ import { createResponseValidationMiddleware } from '../response-validation';
 
 interface RouteMiddleware {
     handler: RouteMiddlewareHandler;
+    isMatched: boolean;
     matches: (path: string) => boolean;
+    pattern: string;
 }
 
 // Constants/Variables
@@ -26,6 +28,15 @@ const routeMiddlewares: RouteMiddleware[] = [];
 // Functions
 export const getRegisteredRoutes = (): readonly RegisteredRoute[] => registeredRoutes;
 const isRouteHandlers = (value: unknown): value is RouteHandlers => Array.isArray(value) && routeMetaSymbol in value;
+
+/**
+ * Call once all file routes are registered: an unmatched pattern (typo, renamed route directory) would otherwise
+ * silently skip its middleware, e.g. an auth check.
+ */
+export function assertRouteMiddlewaresMatched() {
+    const unmatchedPatterns = routeMiddlewares.filter(({ isMatched }) => !isMatched).map(({ pattern }) => pattern);
+    if (unmatchedPatterns.length) throw new Error(`Route middleware patterns matched no routes: ${unmatchedPatterns.join(', ')}`);
+}
 
 export function registerRoute(entry: RouteModuleEntry) {
     isRouteRegistrationStarted = true;
@@ -54,6 +65,7 @@ export function registerRoute(entry: RouteModuleEntry) {
 
     for (const routeMiddleware of routeMiddlewares) {
         if (!routeMiddleware.matches(route.path)) continue;
+        routeMiddleware.isMatched = true;
         chain.push(async (ctx, next) => await routeMiddleware.handler(ctx, route, next));
     }
 
@@ -68,6 +80,7 @@ export function registerRoute(entry: RouteModuleEntry) {
 
 export function registerRoutes(entries: RouteModuleEntry[]) {
     for (const entry of entries) registerRoute(entry);
+    assertRouteMiddlewaresMatched();
 }
 
 /**
@@ -82,8 +95,10 @@ export function useRouteMiddleware(pattern: string, handler: RouteMiddlewareHand
 
     routeMiddlewares.push({
         handler,
+        isMatched: false,
         matches: prefix === undefined
             ? (path) => path === pattern
             : (path) => path === prefix || path.startsWith(`${prefix}/`),
+        pattern,
     });
 }
