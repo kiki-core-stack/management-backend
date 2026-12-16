@@ -21,7 +21,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests/core"
   },
   "dependencies": {
-    "@kcs-project/pack": "git+https://github.com/kiki-core-stack/pack#9cc171a9ff069a2fb325b7fcc5a37ceacca322ec",
+    "@kcs-project/pack": "git+https://github.com/kiki-core-stack/pack#894b91e5d7a856a170580557d34d3a44ee430056",
     "@kikiutils/mongoose": "^11.0.0",
     "@kikiutils/shared": "^25.1.0",
     "es-toolkit": "^1.54.0",
