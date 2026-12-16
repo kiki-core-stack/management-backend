@@ -1,7 +1,6 @@
 import type en from './en';
 
 /**
- * The messages this backend defines, one catalog per locale in this directory (`<locale>.ts`); pack-defined messages
- * live in pack's catalogs. `en` is the reference: its shape is the type and the other locales `satisfies` it.
+ * Messages this backend defines; pack-defined messages live in pack's catalogs.
  */
 export type AppMessages = typeof en;
