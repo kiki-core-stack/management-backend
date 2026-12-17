@@ -22,6 +22,7 @@ it.serial.each([
             'users/[id]/index.post.ts',
             'mode.get.dev.ts',
             'mode.get.prod.ts',
+            '.well-known/security.txt.get.ts',
             'helper.ts',
         ]) await Bun.write(routes.join(file).value, '');
 
@@ -37,6 +38,7 @@ it.serial.each([
             ]));
 
             expect(byFile).toEqual({
+                [routes.join('.well-known/security.txt.get.ts').value]: 'get /.well-known/security.txt',
                 [routes.join('index.get.ts').value]: 'get /',
                 [routes.join(modeFile).value]: 'get /mode',
                 [routes.join('users/me.get.mjs').value]: 'get /users/me',
@@ -83,5 +85,23 @@ it('ranks a dotted param like any other param', async () => {
     expect((await discoverRouteDefinitions()).map(({ path }) => path)).toEqual([
         '/files/:name/download',
         '/files/:name.json/:action',
+    ]);
+});
+
+it('orders routes of equal rank by file path regardless of file system order', async () => {
+    await using project = await createCoreProject();
+    const routes = project.join('src/routes');
+    // tmpfs lists entries newest first, so this creation order differs from the sorted order.
+    for (const file of [
+        'posts.get.ts',
+        'users.get.ts',
+        'archive/index.get.ts',
+    ]) await Bun.write(routes.join(file).value, '');
+
+    const { discoverRouteDefinitions } = await import(project.join('src/core/libs/router/discovery.ts').value) as typeof Discovery;
+    expect((await discoverRouteDefinitions()).map(({ path }) => path)).toEqual([
+        '/archive',
+        '/posts',
+        '/users',
     ]);
 });

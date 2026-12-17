@@ -13,33 +13,32 @@ const isResponseValidationEnabled = process.env.VALIDATE_RESPONSES === 'true';
 // Functions
 export function createResponseValidationMiddleware(route: RegisteredRoute): MiddlewareHandler | undefined {
     if (!isResponseValidationEnabled || !route.meta.docs?.responses) return;
-    const statusToSchemaMap = new Map<number, z.ZodType>();
+    let defaultSchema: undefined | z.ZodType;
+    // Keeps listed statuses without a JSON schema too: OpenAPI's `default` covers only statuses not listed.
+    const statusToSchemaMap = new Map<number, undefined | z.ZodType>();
     for (const [status, rawResponse] of objectEntries(route.meta.docs.responses)) {
-        if (!rawResponse || !/^\d+$/.test(status)) continue;
+        if (!rawResponse || (status !== 'default' && !/^\d+$/.test(status))) continue;
         const response = normalizeRouteDocsResponse(rawResponse);
-        if (response.schema && (response.contentType ?? 'application/json') === 'application/json') {
-            statusToSchemaMap.set(+status, response.schema);
-        }
+        const schema = (response.contentType ?? 'application/json') === 'application/json' ? response.schema : undefined;
+        if (status === 'default') defaultSchema = schema;
+        else statusToSchemaMap.set(+status, schema);
     }
 
-    if (!statusToSchemaMap.size) return;
+    if (!defaultSchema && ![...statusToSchemaMap.values()].some(Boolean)) return;
     const logPrefix = `[Response validation] ${route.method.toUpperCase()} ${route.path}`;
     return async (ctx, next) => {
         await next();
-        const schema = statusToSchemaMap.get(ctx.res.status);
+        const schema = statusToSchemaMap.has(ctx.res.status) ? statusToSchemaMap.get(ctx.res.status) : defaultSchema;
         if (!schema || !ctx.res.headers.get('content-type')?.startsWith('application/json')) return;
 
-        let body: unknown;
+        // Zod rethrows errors thrown by transforms and refinements; validation must not turn the response into a 500.
         try {
-            body = await ctx.res.clone().json();
+            const result = await schema.safeParseAsync(await ctx.res.clone().json());
+            if (!result.success) {
+                logger.warn(`${logPrefix} ${ctx.res.status}: body does not match schema\n${z.prettifyError(result.error)}`);
+            }
         } catch (error) {
-            logger.warn(`${logPrefix} ${ctx.res.status}: failed to parse JSON body`, error);
-            return;
-        }
-
-        const result = await schema.safeParseAsync(body);
-        if (!result.success) {
-            logger.warn(`${logPrefix} ${ctx.res.status}: body does not match schema\n${z.prettifyError(result.error)}`);
+            logger.warn(`${logPrefix} ${ctx.res.status}: failed to parse or validate JSON body`, error);
         }
     };
 }

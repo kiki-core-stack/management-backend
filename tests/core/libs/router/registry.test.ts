@@ -57,6 +57,24 @@ beforeAll(() => {
         path: '/users/:id',
     });
 
+    for (const [path, body] of [
+        [
+            '/jobs:cancel',
+            'cancel',
+        ],
+        [
+            '/jobs:retry',
+            'retry',
+        ],
+    ] as const) {
+        registerRoute({
+            filePath: `${path.slice(1)}.post.ts`,
+            method: 'post',
+            module: { default: defineRoute()((ctx) => ctx.text(body)) },
+            path,
+        });
+    }
+
     for (const path of [
         '/users',
         '/users-archive',
@@ -101,14 +119,43 @@ it.each([
     },
 );
 
-it('reports both files when the method and path are registered twice', () => {
-    expect(() => registerRoute({
-        filePath: 'users/[id]/index.get.ts',
-        method: 'get',
-        module: { default: defineRoute()((ctx) => ctx.text('duplicate')) },
-        path: '/users/:id',
-    })).toThrow('Duplicate route GET /users/:id at users/[id]/index.get.ts, already registered by users/[id].get.ts');
-});
+it.each([
+    [
+        'users/[id]/index.get.ts',
+        '/users/:id',
+    ],
+    [
+        'users/[slug]/index.get.ts',
+        '/users/:slug',
+    ],
+])(
+    'reports both files when %s registers the method and path again',
+    (filePath, path) => {
+        expect(() => registerRoute({
+            filePath,
+            method: 'get',
+            module: { default: defineRoute()((ctx) => ctx.text('duplicate')) },
+            path,
+        })).toThrow(`Duplicate route GET ${path} at ${filePath}, already registered by users/[id].get.ts`);
+    },
+);
+
+it.each([
+    [
+        '/jobs:cancel',
+        'cancel',
+    ],
+    [
+        '/jobs:retry',
+        'retry',
+    ],
+])(
+    'keeps %s, which differs from its sibling only after a colon inside a segment',
+    async (path, body) => {
+        const response = await honoApp.request(path, { method: 'POST' });
+        expect(await response.text()).toBe(body);
+    },
+);
 
 it.each([
     'users/*',
