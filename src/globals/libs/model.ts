@@ -14,10 +14,12 @@ function buildSort(sort: GetListQuery['sort'], defaultSort: PaginateOptions['sor
     const rawSort = objectKeys(sort).length ? sort : defaultSort;
     if (rawSort === undefined) return { _id: -1 };
     if (typeof rawSort === 'object') {
-        return {
-            ...rawSort,
-            _id: -1,
-        };
+        return '_id' in rawSort
+            ? rawSort
+            : {
+                ...rawSort,
+                _id: -1,
+            };
     }
 
     return /\b-?_id\b/.test(rawSort) ? rawSort : `${rawSort.trim()} -_id`;
