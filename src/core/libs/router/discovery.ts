@@ -25,6 +25,8 @@ export async function discoverRouteDefinitions() {
     const scanner = new Glob('**/*.{mj,t}s').scan({
         absolute: true,
         cwd: corePaths.routesDir.value,
+        // Include dot directories such as `.well-known`.
+        dot: true,
         onlyFiles: true,
     });
 
@@ -39,7 +41,14 @@ export async function discoverRouteDefinitions() {
     }
 
     // Hono runs matching routes in registration order, so register the most specific first.
-    return sortBy(routeDefinitions, [(route) => routePathToRank(route.path)]);
+    // Glob order depends on the file system; the file path tiebreak keeps the generated loader reproducible.
+    return sortBy(
+        routeDefinitions,
+        [
+            (route) => routePathToRank(route.path),
+            'filePath',
+        ],
+    );
 }
 
 function routePathToRank(path: string) {
