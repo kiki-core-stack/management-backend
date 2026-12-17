@@ -45,9 +45,12 @@ export function registerRoute(entry: RouteModuleEntry) {
         throw new Error(`Route at ${entry.filePath} must default export the result of defineRoute(...)(...)`);
     }
 
-    const routeKey = `${entry.method.toUpperCase()} ${entry.path}`;
+    // Param names don't affect matching, so `/users/:id` and `/users/:slug` are the same route.
+    const routeKey = `${entry.method} ${entry.path.replaceAll(/\/:[^/{}?]+/g, '/:')}`;
     const registeredFilePath = routeKeyToFilePathMap.get(routeKey);
-    if (registeredFilePath) throw new Error(`Duplicate route ${routeKey} at ${entry.filePath}, already registered by ${registeredFilePath}`);
+    if (registeredFilePath) {
+        throw new Error(`Duplicate route ${entry.method.toUpperCase()} ${entry.path} at ${entry.filePath}, already registered by ${registeredFilePath}`);
+    }
 
     const route: RegisteredRoute = {
         filePath: entry.filePath,
