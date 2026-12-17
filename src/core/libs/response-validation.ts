@@ -29,17 +29,14 @@ export function createResponseValidationMiddleware(route: RegisteredRoute): Midd
         const schema = statusToSchemaMap.get(ctx.res.status);
         if (!schema || !ctx.res.headers.get('content-type')?.startsWith('application/json')) return;
 
-        let body: unknown;
+        // Zod rethrows errors thrown by transforms and refinements; validation must not turn the response into a 500.
         try {
-            body = await ctx.res.clone().json();
+            const result = await schema.safeParseAsync(await ctx.res.clone().json());
+            if (!result.success) {
+                logger.warn(`${logPrefix} ${ctx.res.status}: body does not match schema\n${z.prettifyError(result.error)}`);
+            }
         } catch (error) {
-            logger.warn(`${logPrefix} ${ctx.res.status}: failed to parse JSON body`, error);
-            return;
-        }
-
-        const result = await schema.safeParseAsync(body);
-        if (!result.success) {
-            logger.warn(`${logPrefix} ${ctx.res.status}: body does not match schema\n${z.prettifyError(result.error)}`);
+            logger.warn(`${logPrefix} ${ctx.res.status}: failed to parse or validate JSON body`, error);
         }
     };
 }
