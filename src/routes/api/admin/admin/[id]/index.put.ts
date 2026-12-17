@@ -20,7 +20,6 @@ export default defineRoute({ permission: adminPermissions.admin.account.update }
 
         const adminId = admin._id.toHexString();
         const update = async () => await admin.assertUpdateIfUnmodified(updatedAt, updateQuery);
-        // Disabling the account revokes all of its sessions, before and after the write.
         if (!updateQuery.$set.enabled) await revokeAllAuthSessionsAround(adminAuthRealm, adminId, update);
         else await update();
 

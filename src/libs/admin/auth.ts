@@ -13,10 +13,12 @@ export function defineAdminAuthManagementRoute(route: AuthRouteDefinition) {
 }
 
 export function defineAdminAuthRoute(route: AuthRouteDefinition, permission: RouteMeta['permission'] = 'ignore') {
+    // The one-element tuple type selects the single-handler overload; every handler is still spread at runtime.
+    const handlers = route.handlers as [AuthRouteDefinition['handlers'][number]];
     return defineRoute({
         ...route.meta,
         permission,
-    })(...route.handlers as [AuthRouteDefinition['handlers'][number]]);
+    })(...handlers);
 }
 
 /**
