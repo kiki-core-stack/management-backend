@@ -86,3 +86,59 @@ it.serial(
         }
     },
 );
+
+it.serial(
+    'validates statuses without their own schema against the default response',
+    async () => {
+        const modulePath = '@/core/libs/response-validation.ts?default';
+        const previous = process.env.VALIDATE_RESPONSES;
+        process.env.VALIDATE_RESPONSES = 'true';
+        let validation: typeof ResponseValidation;
+        try {
+            validation = await import(modulePath) as typeof ResponseValidation;
+        } finally {
+            if (previous === undefined) delete process.env.VALIDATE_RESPONSES;
+            else process.env.VALIDATE_RESPONSES = previous;
+        }
+
+        const middleware = validation.createResponseValidationMiddleware({
+            filePath: 'jobs.get.ts',
+            meta: {
+                docs: {
+                    responses: {
+                        200: z.string(),
+                        202: { description: 'Queued' },
+                        default: z.object({ message: z.string() }),
+                    },
+                },
+            },
+            method: 'get',
+            path: '/jobs',
+        });
+
+        const app = new Hono().get(
+            '/jobs',
+            middleware!,
+            (ctx) => {
+                if (ctx.req.query('fail')) return ctx.json({ message: 1 }, 500);
+                if (ctx.req.query('queue')) return ctx.json('queued', 202);
+                return ctx.json('done');
+            },
+        );
+
+        const warn = spyOn(logger, 'warn').mockImplementation(async () => {});
+        try {
+            expect(await (await app.request('/jobs')).json()).toBe('done');
+            // Listed without a schema, so `default` does not apply.
+            expect(await (await app.request('/jobs?queue=1')).json()).toBe('queued');
+            expect(warn).not.toHaveBeenCalled();
+
+            const failedResponse = await app.request('/jobs?fail=1');
+            expect(failedResponse.status).toBe(500);
+            expect(await failedResponse.json()).toEqual({ message: 1 });
+            expect(warn.mock.calls).toEqual([['[Response validation] GET /jobs 500: body does not match schema\n✖ Invalid input: expected string, received number\n  → at message']]);
+        } finally {
+            warn.mockRestore();
+        }
+    },
+);

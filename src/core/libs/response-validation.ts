@@ -13,20 +13,22 @@ const isResponseValidationEnabled = process.env.VALIDATE_RESPONSES === 'true';
 // Functions
 export function createResponseValidationMiddleware(route: RegisteredRoute): MiddlewareHandler | undefined {
     if (!isResponseValidationEnabled || !route.meta.docs?.responses) return;
-    const statusToSchemaMap = new Map<number, z.ZodType>();
+    let defaultSchema: undefined | z.ZodType;
+    // Keeps listed statuses without a JSON schema too: OpenAPI's `default` covers only statuses not listed.
+    const statusToSchemaMap = new Map<number, undefined | z.ZodType>();
     for (const [status, rawResponse] of objectEntries(route.meta.docs.responses)) {
-        if (!rawResponse || !/^\d+$/.test(status)) continue;
+        if (!rawResponse || (status !== 'default' && !/^\d+$/.test(status))) continue;
         const response = normalizeRouteDocsResponse(rawResponse);
-        if (response.schema && (response.contentType ?? 'application/json') === 'application/json') {
-            statusToSchemaMap.set(+status, response.schema);
-        }
+        const schema = (response.contentType ?? 'application/json') === 'application/json' ? response.schema : undefined;
+        if (status === 'default') defaultSchema = schema;
+        else statusToSchemaMap.set(+status, schema);
     }
 
-    if (!statusToSchemaMap.size) return;
+    if (!defaultSchema && ![...statusToSchemaMap.values()].some(Boolean)) return;
     const logPrefix = `[Response validation] ${route.method.toUpperCase()} ${route.path}`;
     return async (ctx, next) => {
         await next();
-        const schema = statusToSchemaMap.get(ctx.res.status);
+        const schema = statusToSchemaMap.has(ctx.res.status) ? statusToSchemaMap.get(ctx.res.status) : defaultSchema;
         if (!schema || !ctx.res.headers.get('content-type')?.startsWith('application/json')) return;
 
         // Zod rethrows errors thrown by transforms and refinements; validation must not turn the response into a 500.
