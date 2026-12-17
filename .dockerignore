@@ -77,7 +77,11 @@ web_modules/
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variable files; production configuration comes from the container environment
+# dotenv environment variable files
+.env.development
+.env.production
+
+# Production configuration comes from the container environment, so local env files stay out of the build context.
 .env*
 
 # parcel-bundler cache (https://parceljs.org/)
@@ -197,7 +201,6 @@ Dockerfile
 
 # Other
 .vscode/
-docs/
 fetch-and-merge.sh
 install-dependencies.sh
 LICENSE

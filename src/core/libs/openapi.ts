@@ -66,9 +66,7 @@ export function routeDocsToDescribeRouteOptions({ responses, ...options }: Route
         if (!rawResponse) continue;
         const response = normalizeRouteDocsResponse(rawResponse);
         describeRouteResponses[status] = {
-            content: response.schema
-                ? { [response.contentType ?? 'application/json']: { schema: resolver(response.schema) } }
-                : undefined,
+            ...response.schema && { content: { [response.contentType ?? 'application/json']: { schema: resolver(response.schema) } } },
             description: response.description ?? STATUS_CODES[status] ?? 'Response',
         };
     }
