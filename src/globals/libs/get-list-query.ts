@@ -57,7 +57,9 @@ const textOperatorToPattern: Record<string, (escapedText: string) => string> = {
 };
 
 // Functions
-const badRequest = (): never => throwApiError(apiErrors.common.badRequest);
+function badRequest(): never {
+    throwApiError(apiErrors.common.badRequest);
+}
 
 function isPrivatePath(model: AnyMongooseModel, path: string) {
     return !!model.schema.path(path)?.options?.private;
@@ -76,7 +78,7 @@ function normalizeCondition(condition: unknown) {
         const toPattern = textOperatorToPattern[operator];
         if (toPattern) {
             if (typeof operand !== 'string' || !operand || normalizedCondition.$regex) badRequest();
-            normalizedCondition.$regex = toPattern(escapeRegExp(operand as string));
+            normalizedCondition.$regex = toPattern(escapeRegExp(operand));
         } else if (operator === '$exists' || operator === '$ignoreCase') {
             if (typeof operand !== 'boolean') badRequest();
             if (operator === '$exists') normalizedCondition.$exists = operand;
@@ -103,7 +105,7 @@ function normalizeFilter(model: AnyMongooseModel, filter: unknown, depth: number
                 badRequest();
             }
 
-            normalizedFilter[key] = (value as unknown[]).map((item) => normalizeFilter(model, item, depth + 1));
+            normalizedFilter[key] = value.map((item) => normalizeFilter(model, item, depth + 1));
         } else if (key.startsWith('$') || isPrivatePath(model, key)) badRequest();
         else normalizedFilter[key] = normalizeCondition(value);
     }

@@ -15,10 +15,7 @@ const jsonSchema = z.object({
 /**
  * Validates the session token of a ws.io connection, at the handshake and periodically while it stays open.
  */
-export default defineRoute({
-    noLoginRequired: true,
-    permission: 'ignore',
-})(
+export default defineRoute({ permission: 'ignore' })(
     apiValidator('param', z.object({ realm: z.string().min(1) })),
     apiValidator('json', jsonSchema),
     async (ctx) => {
