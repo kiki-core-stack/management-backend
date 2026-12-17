@@ -69,7 +69,7 @@ export async function paginateModelData<Model extends AnyBaseMongoosePaginateMod
             ...paginateOptions,
             limit: query.limit,
             page: query.page,
-            populate,
+            ...populate && { populate },
             select,
             sort: buildSort(query.sort, paginateOptions?.sort),
         },

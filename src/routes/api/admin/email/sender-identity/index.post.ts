@@ -29,7 +29,7 @@ export default defineRoute({ permission: adminPermissions.email.senderIdentity.c
     async (ctx) => {
         await EmailSenderIdentityModel.create({
             ...ctx.req.valid('json'),
-            createdByAdmin: ctx.adminId,
+            createdByAdmin: ctx.adminId!,
         });
 
         return ctx.createApiSuccessResponse();

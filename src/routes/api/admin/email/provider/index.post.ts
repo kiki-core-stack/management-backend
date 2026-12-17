@@ -22,7 +22,7 @@ export default defineRoute({ permission: adminPermissions.email.provider.create 
         await EmailProviderModel.create({
             ...data,
             cacheKey,
-            createdByAdmin: ctx.adminId,
+            createdByAdmin: ctx.adminId!,
         });
 
         return ctx.createApiSuccessResponse();

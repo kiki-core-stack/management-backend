@@ -22,7 +22,7 @@ export default defineRoute({ permission: adminPermissions.sms.provider.create })
         await SmsProviderModel.create({
             ...data,
             cacheKey,
-            createdByAdmin: ctx.adminId,
+            createdByAdmin: ctx.adminId!,
         });
 
         return ctx.createApiSuccessResponse();

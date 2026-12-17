@@ -18,7 +18,7 @@ export default defineRoute({ permission: adminPermissions.admin.role.create })(
     async (ctx) => ctx.createApiSuccessResponse(
         await AdminRoleModel.create({
             ...ctx.req.valid('json'),
-            createdByAdmin: ctx.adminId,
+            createdByAdmin: ctx.adminId!,
         }),
     ),
 );

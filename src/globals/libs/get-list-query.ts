@@ -30,7 +30,7 @@ export interface ParseGetListQueryOptions {
     /**
      * Conditions always applied, combined with the request's filter by `$and`.
      */
-    scope?: QueryFilter<unknown>;
+    scope?: QueryFilter<unknown> | undefined;
 }
 
 // Constants/Variables

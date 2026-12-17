@@ -39,7 +39,7 @@ export default defineRoute({ permission: adminPermissions.platform.ipAccessPolic
     async (ctx) => {
         await PlatformIpAccessPolicyModel.create({
             ...ctx.req.valid('json'),
-            createdByAdmin: ctx.adminId,
+            createdByAdmin: ctx.adminId!,
         });
 
         await clearPlatformIpAccessPolicyCache().catch(logger.error);
