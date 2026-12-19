@@ -71,7 +71,9 @@ export default {
         admin: {
             cannotDisableSelf: 'You cannot disable your own account',
             notFound: 'The admin does not exist',
+            permissionNotGrantable: 'You cannot grant permissions you do not have',
             roleNotFound: 'The role does not exist',
+            roleNotGrantable: 'You cannot assign a role with permissions you do not have',
         },
         email: { invalidSenderAddress: 'Enter a valid sender address' },
         platform: { systemTargetNotAlone: 'A system-wide target cannot be combined with other targets' },

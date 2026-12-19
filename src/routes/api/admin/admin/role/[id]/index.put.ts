@@ -1,14 +1,17 @@
-import { AdminRoleModel } from '@kcs-project/pack/models/admin/role';
-
-import { clearAllAdminPermissionCache } from '@/libs/admin/permission';
+import {
+    assertGrantableAdminPermissions,
+    clearAllAdminPermissionCache,
+    findManageableAdminRoleOrThrow,
+} from '@/libs/admin/permission';
 
 import { jsonSchema } from '../index.post';
 
 export default defineRoute({ permission: adminPermissions.admin.role.update })(
     apiValidator('json', jsonSchema.extend(notModifiedInputShape)),
     async (ctx) => {
-        const adminRole = await AdminRoleModel.findByRouteIdOrThrowNotFoundError(ctx);
+        const adminRole = await findManageableAdminRoleOrThrow(ctx);
         const { updatedAt, ...data } = ctx.req.valid('json');
+        await assertGrantableAdminPermissions(ctx, data.permissions);
         await adminRole.assertUpdateIfUnmodified(
             updatedAt,
             {

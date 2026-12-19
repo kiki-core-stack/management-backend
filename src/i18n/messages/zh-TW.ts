@@ -69,7 +69,9 @@ export default {
         admin: {
             cannotDisableSelf: '不能停用自己的帳號',
             notFound: '管理員不存在',
+            permissionNotGrantable: '不能授予自己沒有的權限',
             roleNotFound: '身分組不存在',
+            roleNotGrantable: '不能指派含有自己沒有之權限的身分組',
         },
         email: { invalidSenderAddress: '請輸入有效的寄件地址' },
         platform: { systemTargetNotAlone: '全系統目標不能與其他目標同時設定' },

@@ -11,7 +11,10 @@ export default defineRoute({ permission: adminPermissions.admin.account.list })(
         {
             populate: {
                 path: 'roles',
-                select: ['name'],
+                select: [
+                    'name',
+                    'permissions',
+                ],
             },
         },
     );

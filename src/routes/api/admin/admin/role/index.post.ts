@@ -4,6 +4,7 @@ import { AdminRoleModel } from '@kcs-project/pack/models/admin/role';
 import type { ZodValidatorType } from '@kcs-project/pack/types';
 
 import { adminPermissionCatalog } from '@/constants/permissions/admin';
+import { assertGrantableAdminPermissions } from '@/libs/admin/permission';
 
 export const jsonSchema = z.object({
     name: z.string().trim().min(1).max(64),
@@ -15,10 +16,14 @@ export const jsonSchema = z.object({
 
 export default defineRoute({ permission: adminPermissions.admin.role.create })(
     apiValidator('json', jsonSchema),
-    async (ctx) => ctx.createApiSuccessResponse(
-        await AdminRoleModel.create({
-            ...ctx.req.valid('json'),
-            createdByAdmin: ctx.adminId!,
-        }),
-    ),
+    async (ctx) => {
+        const data = ctx.req.valid('json');
+        await assertGrantableAdminPermissions(ctx, data.permissions);
+        return ctx.createApiSuccessResponse(
+            await AdminRoleModel.create({
+                ...data,
+                createdByAdmin: ctx.adminId!,
+            }),
+        );
+    },
 );

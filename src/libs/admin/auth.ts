@@ -1,11 +1,12 @@
 import type { AuthRouteDefinition } from '@kcs-project/pack/hono-backend/types/auth';
 import { AdminModel } from '@kcs-project/pack/models/admin';
-import type { Admin } from '@kcs-project/pack/models/admin';
 import type { Context } from 'hono';
-import type { QueryFilter } from 'mongoose';
 
 import type { RouteMeta } from '@/core/types/route';
-import { getAdminPermission } from '@/libs/admin/permission';
+import {
+    canManageAdmins,
+    getAdminPermission,
+} from '@/libs/admin/permission';
 
 // Functions
 export function defineAdminAuthManagementRoute(route: AuthRouteDefinition) {
@@ -22,11 +23,16 @@ export function defineAdminAuthRoute(route: AuthRouteDefinition, permission: Rou
 }
 
 /**
- * Finds the admin of the route param `id` that the current admin may manage, their own included; only unrestricted
- * admins may manage super admins.
+ * Finds the admin of the route param `id` that the current admin may manage, their own included; super admins are not
+ * found for restricted admins.
  */
 export async function findManageableAdminOrThrow(ctx: Context) {
-    const filter: QueryFilter<Admin> = {};
-    if (!(await getAdminPermission(ctx.adminId!)).unrestricted) filter.isSuperAdmin = false;
-    return await AdminModel.findByRouteIdOrThrowNotFoundError(ctx, filter);
+    const permission = await getAdminPermission(ctx.adminId!);
+    if (permission.unrestricted) return await AdminModel.findByRouteIdOrThrowNotFoundError(ctx);
+    const admin = await AdminModel.findByRouteIdOrThrowNotFoundError(ctx, { isSuperAdmin: false });
+    if (!await canManageAdmins(permission, [admin._id])) {
+        throwApiError(apiErrors.common.forbidden);
+    }
+
+    return admin;
 }

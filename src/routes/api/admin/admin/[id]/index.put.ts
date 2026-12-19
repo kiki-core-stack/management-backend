@@ -2,7 +2,10 @@ import { revokeAllAuthSessions } from '@kcs-project/pack/libs/auth/session';
 
 import { adminAuthRealm } from '@/constants/admin/auth';
 import { findManageableAdminOrThrow } from '@/libs/admin/auth';
-import { clearAdminPermissionCache } from '@/libs/admin/permission';
+import {
+    assertGrantableAdminRoles,
+    clearAdminPermissionCache,
+} from '@/libs/admin/permission';
 
 import { jsonSchema } from '../index.post';
 
@@ -12,6 +15,7 @@ export default defineRoute({ permission: adminPermissions.admin.account.update }
         const admin = await findManageableAdminOrThrow(ctx);
 
         const { updatedAt, ...data } = ctx.req.valid('json');
+        await assertGrantableAdminRoles(ctx, data.roles);
         if (!data.enabled && admin._id.equals(ctx.adminId)) {
             throwFieldValidationError(['enabled'], appLocaleCatalogs, (messages) => messages.validation.admin.cannotDisableSelf);
         }
