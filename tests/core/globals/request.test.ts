@@ -72,6 +72,6 @@ it.serial.each([
 
 it.serial(
     'rejects a trusted subnet with extra CIDR components',
-    () =>
-        expect(loadRequestGlobals('192.0.2.0/24/1')).rejects.toThrow('Invalid SERVER_TRUSTED_PROXIES entry: 192.0.2.0/24/1'),
+    async () =>
+        await expect(loadRequestGlobals('192.0.2.0/24/1')).rejects.toThrow('Invalid SERVER_TRUSTED_PROXIES entry: 192.0.2.0/24/1'),
 );
