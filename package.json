@@ -21,32 +21,31 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests/core"
   },
   "dependencies": {
-    "@kikiutils/shared": "^25.1.2",
+    "@kikiutils/shared": "^25.2.0",
     "es-toolkit": "^1.54.0",
-    "hono": "^4.13.27",
-    "hono-openapi": "^1.6.0",
-    "ts-extras": "^3.0.0",
+    "hono": "^5.0.3",
+    "hono-openapi": "^1.6.1",
+    "ts-extras": "^3.0.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^10.0.0",
     "@hono/swagger-ui": "^0.6.3",
     "@kikiutils/eslint-config": "^12.5.0",
-    "@kikiutils/tsconfigs": "^8.1.0",
-    "@scalar/hono-api-reference": "^0.12.31",
-    "@types/bun": "^1.4.5",
+    "@kikiutils/tsconfigs": "^8.1.1",
+    "@scalar/hono-api-reference": "^0.12.34",
+    "@types/bun": "^1.5.0",
     "eslint": "^10.17.0",
-    "knip": "^6.56.0",
+    "knip": "^6.57.0",
     "mlly": "^1.8.2",
     "nodemon": "^3.1.14",
     "pretty-bytes": "^7.2.0",
     "type-fest": "^6.0.3",
     "typescript": "^6.0.3",
-    "unimport": "^7.2.1"
+    "unimport": "^7.0.3"
   },
   "overrides": {
     "@types/node": "^26.0.0",
-    "hono": "^4.13.23",
     "typescript": "^6.0.3",
     "unimport": "7.0.3"
   }
