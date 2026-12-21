@@ -1,3 +1,4 @@
+import { hashPassword } from '@kcs-project/pack/libs/password-hash';
 import { AdminModel } from '@kcs-project/pack/models/admin';
 import type { Admin } from '@kcs-project/pack/models/admin';
 import { strongPasswordSchema } from '@kcs-project/pack/schemas/password';
@@ -19,6 +20,9 @@ export default defineRoute({ permission: adminPermissions.admin.account.create }
     async (ctx) => {
         const data = ctx.req.valid('json');
         await assertGrantableAdminRoles(ctx, data.roles);
-        return ctx.createApiSuccessResponse(await AdminModel.create(data));
+        return ctx.createApiSuccessResponse(await AdminModel.create({
+            ...data,
+            password: await hashPassword(data.password),
+        }));
     },
 );
