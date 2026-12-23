@@ -17,16 +17,18 @@ export function checkRoutePermissionWiring() {
     for (const type of principalTypes) usedPermissionsMap.set(type, new Set());
 
     for (const route of getRegisteredRoutes()) {
-        const permission: string = route.meta.permission;
-        if (permission === 'ignore') continue;
+        if (route.meta.permission === 'ignore') continue;
+        const permissions: string[] = [route.meta.permission].flat();
         const principalType = principalTypes.find((type) => route.path.startsWith(`/api/${type}/`));
         const catalog = principalType && permissionCatalogs[principalType];
-        if (!catalog || !(catalog.keys as readonly string[]).includes(permission)) {
-            invalidRoutes.push(`  - ${route.method.toUpperCase()} ${route.path} (${route.filePath}): ${permission}`);
-            continue;
-        }
+        for (const permission of permissions) {
+            if (!catalog || !(catalog.keys as readonly string[]).includes(permission)) {
+                invalidRoutes.push(`  - ${route.method.toUpperCase()} ${route.path} (${route.filePath}): ${permission}`);
+                continue;
+            }
 
-        usedPermissionsMap.get(principalType)!.add(permission);
+            usedPermissionsMap.get(principalType)!.add(permission);
+        }
     }
 
     if (invalidRoutes.length) {
