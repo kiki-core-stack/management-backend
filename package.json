@@ -21,13 +21,13 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests/core"
   },
   "dependencies": {
-    "@kcs-project/pack": "git+https://github.com/kiki-core-stack/pack#c49386140c715c04a8683a84e2592f67845d5d0d",
+    "@kcs-project/pack": "git+https://github.com/kiki-core-stack/pack#95df87e1c132fad49e9d70559603181cc590677a",
     "@kikiutils/mongoose": "^11.2.0",
     "@kikiutils/shared": "^25.2.0",
     "@simplewebauthn/server": "^14.2.1",
     "@sylke/email-validation": "^1.0.0",
     "es-toolkit": "^1.54.0",
-    "hono": "^5.0.4",
+    "hono": "^5.0.5",
     "hono-openapi": "^1.7.0",
     "mongoose": "^9.13.6",
     "nanoid": "^6.0.2",
