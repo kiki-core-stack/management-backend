@@ -20,6 +20,8 @@ export type RouteMiddlewareHandler = (
     next: Next,
 ) => Promise<Response | void> | Response | void;
 
+export type RouteMiddlewareResponses = Record<number, z.ZodType>;
+
 export interface RegisteredRoute extends RouteDefinition {
     meta: RouteMeta;
 }
@@ -48,6 +50,14 @@ export interface RouteDocsResponse {
 
 export interface RouteMeta {
     docs?: RouteDocs;
+}
+
+export interface RouteMiddlewareOptions {
+    /**
+     * JSON responses the middleware itself may return for a matched route, by status. Merged into the docs of routes that
+     * have any; schemas of the same status become a `oneOf`, so they must not overlap.
+     */
+    responses?: (route: RegisteredRoute) => RouteMiddlewareResponses;
 }
 
 export interface RouteModuleEntry extends RouteDefinition {
