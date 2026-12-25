@@ -15,6 +15,7 @@ import { honoApp } from '../app';
 import type {
     RouteDocs,
     RouteDocsResponse,
+    RouteMiddlewareResponses,
 } from '../types/route';
 
 type OpenApiMethod = Exclude<keyof NonNullable<GenerateSpecOptions['defaultOptions']>, 'ALL'>;
@@ -53,6 +54,30 @@ export function createOpenApiDocumentHandler({ defaultDocs, ...options }: OpenAp
     }
 
     return openAPIRouteHandler(honoApp, options);
+}
+
+export function mergeRouteDocsResponses(docs: RouteDocs, middlewareResponses: RouteMiddlewareResponses): RouteDocs {
+    const responses = { ...docs.responses };
+    for (const [status, schema] of objectEntries(middlewareResponses)) {
+        const rawResponse = responses[status];
+        const response = rawResponse && normalizeRouteDocsResponse(rawResponse);
+        responses[status] = {
+            ...response,
+            schema: response?.schema ? mergeSchemas(response.schema, schema) : schema,
+        };
+    }
+
+    return {
+        ...docs,
+        responses,
+    };
+}
+
+// `z.xor` emits `oneOf`, which openapi-generator turns into a union type; the `anyOf` of `z.union` becomes one merged type.
+// Flattened to drop options both sides share, since `oneOf` requires exactly one match.
+function mergeSchemas(...schemas: z.ZodType[]) {
+    const options = new Set(schemas.flatMap((schema) => schema instanceof z.ZodUnion ? schema.options as z.ZodType[] : schema));
+    return options.size === 1 ? schemas[0]! : z.xor([...options]);
 }
 
 export function normalizeRouteDocsResponse(response: RouteDocsResponse | z.ZodType): RouteDocsResponse {

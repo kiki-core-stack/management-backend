@@ -7,9 +7,13 @@ import type {
     RegisteredRoute,
     RouteHandlers,
     RouteMiddlewareHandler,
+    RouteMiddlewareOptions,
     RouteModuleEntry,
 } from '../../types/route';
-import { routeDocsToDescribeRouteOptions } from '../openapi';
+import {
+    mergeRouteDocsResponses,
+    routeDocsToDescribeRouteOptions,
+} from '../openapi';
 import { createResponseValidationMiddleware } from '../response-validation';
 
 interface RouteMiddleware {
@@ -17,6 +21,7 @@ interface RouteMiddleware {
     isMatched: boolean;
     matches: (path: string) => boolean;
     pattern: string;
+    responses: RouteMiddlewareOptions['responses'];
 }
 
 // Constants/Variables
@@ -66,17 +71,24 @@ export function registerRoute(entry: RouteModuleEntry) {
         },
     ];
 
+    const middlewareHandlers: MiddlewareHandler[] = [];
     for (const routeMiddleware of routeMiddlewares) {
         if (!routeMiddleware.matches(route.path)) continue;
         routeMiddleware.isMatched = true;
-        chain.push(async (ctx, next) => await routeMiddleware.handler(ctx, route, next));
+        middlewareHandlers.push(async (ctx, next) => await routeMiddleware.handler(ctx, route, next));
+        if (route.meta.docs && routeMiddleware.responses) {
+            route.meta = {
+                ...route.meta,
+                docs: mergeRouteDocsResponses(route.meta.docs, routeMiddleware.responses(route)),
+            };
+        }
     }
 
     if (route.meta.docs) chain.push(describeRoute(routeDocsToDescribeRouteOptions(route.meta.docs)));
     const responseValidationMiddleware = createResponseValidationMiddleware(route);
     if (responseValidationMiddleware) chain.push(responseValidationMiddleware);
 
-    honoApp.on(route.method, [route.path], ...chain, ...handlers as MiddlewareHandler[]);
+    honoApp.on(route.method, [route.path], ...chain, ...middlewareHandlers, ...handlers as MiddlewareHandler[]);
     routeKeyToFilePathMap.set(routeKey, entry.filePath);
     registeredRoutes.push(route);
 }
@@ -89,7 +101,11 @@ export function registerRoutes(entries: RouteModuleEntry[]) {
 /**
  * Register middleware before the first file route. Patterns match route definitions at registration time.
  */
-export function useRouteMiddleware(pattern: string, handler: RouteMiddlewareHandler) {
+export function useRouteMiddleware(
+    pattern: string,
+    handler: RouteMiddlewareHandler,
+    options?: RouteMiddlewareOptions,
+) {
     if (isRouteRegistrationStarted) throw new Error('Route middlewares must be registered before routes are loaded');
     const prefix = pattern.endsWith('/*') ? pattern.slice(0, -2) : undefined;
     if (!pattern.startsWith('/') || (prefix ?? pattern).includes('*')) {
@@ -103,5 +119,6 @@ export function useRouteMiddleware(pattern: string, handler: RouteMiddlewareHand
             ? (path) => path === pattern
             : (path) => path === prefix || path.startsWith(`${prefix}/`),
         pattern,
+        responses: options?.responses,
     });
 }
