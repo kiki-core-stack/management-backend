@@ -1,4 +1,4 @@
 import { adminAuth } from '@/constants/admin/auth';
-import { defineAdminAuthRoute } from '@/libs/admin/auth';
+import { defineAuthRoute } from '@/libs/auth';
 
-export default defineAdminAuthRoute(adminAuth.routes.security.revokeOtherSessions);
+export default defineAuthRoute(adminAuth.routes.security.revokeOtherSessions);

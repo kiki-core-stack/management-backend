@@ -2,24 +2,15 @@ import type { AuthRouteDefinition } from '@kcs-project/pack/hono-backend/types/a
 import { AdminModel } from '@kcs-project/pack/models/admin';
 import type { Context } from 'hono';
 
-import type { RouteMeta } from '@/core/types/route';
 import {
     canManageAdmins,
     getAdminPermission,
 } from '@/libs/admin/permission';
+import { defineAuthRoute } from '@/libs/auth';
 
 // Functions
 export function defineAdminAuthManagementRoute(route: AuthRouteDefinition) {
-    return defineAdminAuthRoute(route, adminPermissions.admin.account.manageSecurity);
-}
-
-export function defineAdminAuthRoute(route: AuthRouteDefinition, permission: RouteMeta['permission'] = 'ignore') {
-    // The one-element tuple type selects the single-handler overload; every handler is still spread at runtime.
-    const handlers = route.handlers as [AuthRouteDefinition['handlers'][number]];
-    return defineRoute({
-        ...route.meta,
-        permission,
-    })(...handlers);
+    return defineAuthRoute(route, adminPermissions.admin.account.manageSecurity);
 }
 
 /**
