@@ -9,7 +9,7 @@ import {
 import { defineAuthRoute } from '@/libs/auth';
 
 // Functions
-export function defineAdminAuthManagementRoute(route: AuthRouteDefinition) {
+export function defineManageAdminSecurityRoute(route: AuthRouteDefinition) {
     return defineAuthRoute(route, adminPermissions.admin.account.manageSecurity);
 }
 

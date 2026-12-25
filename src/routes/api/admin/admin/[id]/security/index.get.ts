@@ -1,4 +1,4 @@
 import { adminAuthManagementRoutes } from '@/constants/admin/auth';
-import { defineAdminAuthManagementRoute } from '@/libs/admin/auth';
+import { defineManageAdminSecurityRoute } from '@/libs/admin/auth';
 
-export default defineAdminAuthManagementRoute(adminAuthManagementRoutes.getSecurityOverview);
+export default defineManageAdminSecurityRoute(adminAuthManagementRoutes.getSecurityOverview);
