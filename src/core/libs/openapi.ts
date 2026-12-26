@@ -9,6 +9,7 @@ import type {
     GenerateSpecOptions,
 } from 'hono-openapi';
 import { objectEntries } from 'ts-extras';
+import type { ExcludeStrict } from 'type-fest';
 import * as z from 'zod';
 
 import { honoApp } from '../app';
@@ -18,7 +19,7 @@ import type {
     RouteMiddlewareResponses,
 } from '../types/route';
 
-type OpenApiMethod = Exclude<keyof NonNullable<GenerateSpecOptions['defaultOptions']>, 'ALL'>;
+type OpenApiMethod = ExcludeStrict<keyof NonNullable<GenerateSpecOptions['defaultOptions']>, 'ALL'>;
 
 export interface OpenApiDocumentHandlerOptions extends Partial<GenerateSpecOptions> {
     /**

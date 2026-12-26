@@ -3,7 +3,10 @@ import type {
     Next,
 } from 'hono';
 import type { DescribeRouteOptions } from 'hono-openapi';
-import type { ArrayValues } from 'type-fest';
+import type {
+    ArrayValues,
+    Except,
+} from 'type-fest';
 import type * as z from 'zod';
 
 import type {
@@ -32,7 +35,7 @@ export interface RouteDefinition {
     path: string;
 }
 
-export interface RouteDocs extends Omit<DescribeRouteOptions, 'responses'> {
+export interface RouteDocs extends Except<DescribeRouteOptions, 'responses'> {
     /**
      * A bare schema is shorthand for `{ schema }`.
      */
